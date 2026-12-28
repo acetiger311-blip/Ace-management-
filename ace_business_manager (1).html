@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>ACE BUSINESS MANAGER</title>
+<style>
+:root{--bg:#080b12;--panel:#111827;--panel2:#182235;--line:#263247;--txt:#f4f7fb;--muted:#9aa8bb;--accent:#38bdf8;--green:#34d399;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,Arial,sans-serif}
+header{padding:20px 17px 15px;background:linear-gradient(135deg,#111c31,#0b101b);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:850;letter-spacing:1px}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{max-width:760px;margin:auto;padding:15px 14px 95px}.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:7px 0 14px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:22px;margin-top:7px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#0e1522;border-top:1px solid var(--line);padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:8}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:5px 3px;flex:1}nav button b{display:block;font-size:19px;margin-bottom:2px}nav button.active{color:var(--accent)}
+button,.btn{border:0;border-radius:10px;padding:11px 13px;background:var(--accent);color:#06111b;font-weight:750;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+button.danger{background:#4a1d2a;color:#fecdd3}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+input,select,textarea{width:100%;background:#0b1220;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;margin:5px 0 12px;font:inherit}
+label{font-size:13px;color:var(--muted)}form{margin-top:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.amt{font-weight:800}.green{color:var(--green)}.red{color:var(--red)}
+.empty{color:var(--muted);text-align:center;padding:22px 8px}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#1e3449;color:#bae6fd}
+.hidden{display:none!important}.search{margin:5px 0 12px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="brand">ACE BUSINESS MANAGER</div><div class="sub">Your business, accounts & daily records</div></header>
+<main>
+<section id="dashboard" class="page active">
+<h2>Dashboard</h2>
+<div class="grid">
+<div class="card metric"><small>Cash in hand</small><strong id="cash">Rs. 0</strong></div>
+<div class="card metric"><small>Today's income</small><strong id="income">Rs. 0</strong></div>
+<div class="card metric"><small>Today's expenses</small><strong id="expense">Rs. 0</strong></div>
+<div class="card metric"><small>Employees</small><strong id="empCount">0</strong></div>
+</div>
+<div class="panel"><div class="row"><b>Quick actions</b><span class="pill" id="today"></span></div><div class="actions">
+<button onclick="show('cashbook')">+ Daily entry</button><button class="secondary" onclick="show('employees')">+ Employee</button><button class="secondary" onclick="show('accounts')">+ Person account</button></div></div>
+<div class="panel"><b>Recent transactions</b><div id="recent" class="muted empty">No transactions yet.</div></div>
+</section>
+
+<section id="employees" class="page">
+<div class="row"><h2>Employees & Salary</h2><button onclick="toggleForm('empForm')">+ Add</button></div>
+<form id="empForm" class="panel hidden" onsubmit="addEmployee(event)">
+<label>Employee name</label><input id="empName" required placeholder="Full name">
+<div class="formgrid"><div><label>Monthly salary (Rs.)</label><input id="empSalary" type="number" min="0" required></div><div><label>Phone (optional)</label><input id="empPhone" placeholder="Phone number"></div></div>
+<button type="submit">Save employee</button> <button type="button" class="secondary" onclick="toggleForm('empForm')">Cancel</button>
+</form>
+<div id="employeeList"></div>
+</section>
+
+<section id="accounts" class="page">
+<div class="row"><h2>People's Accounts</h2><button onclick="toggleForm('personForm')">+ Add</button></div>
+<p class="muted">Record money receivable (you will get) and payable (you have to pay).</p>
+<form id="personForm" class="panel hidden" onsubmit="addPerson(event)">
+<label>Person name</label><input id="personName" required>
+<label>Phone / reference (optional)</label><input id="personPhone">
+<button type="submit">Save person</button> <button type="button" class="secondary" onclick="toggleForm('personForm')">Cancel</button>
+</form>
+<div id="peopleList"></div>
+</section>
+
+<section id="cashbook" class="page">
+<h2>Daily Hisab Kitab</h2>
+<div class="panel">
+<form onsubmit="addTransaction(event)">
+<label>Entry type</label><select id="txType"><option value="income">Income / Jama</option><option value="expense">Expense / Kharch</option></select>
+<label>Amount (Rs.)</label><input id="txAmount" type="number" min="1" required placeholder="0">
+<label>Description</label><input id="txNote" required placeholder="e.g. Cash sale, rent, transport">
+<label>Date</label><input id="txDate" type="date" required>
+<button type="submit">Save daily entry</button>
+</form></div>
+<h2>Daily entries</h2><div id="txList"></div>
+</section>
+
+<section id="reports" class="page">
+<h2>Reports & Backup</h2>
+<div class="panel"><b>Current totals</b><div id="reportTotals" class="muted" style="margin-top:10px"></div></div>
+<div class="panel"><b>Data backup</b><p class="muted">Export your records as a JSON backup file. Keep it somewhere safe.</p><button onclick="backup()">Download backup</button> <button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore backup</button><input id="restoreFile" class="hidden" type="file" accept=".json" onchange="restore(event)"></div>
+<div class="panel"><b>Important</b><p class="muted">This first version saves data on this device/browser only. Export backups regularly. It does not yet sync across phones or create an APK.</p><button class="danger" onclick="clearData()">Delete all app data</button></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="dashboard" onclick="show('dashboard',this)"><b>⌂</b>Home</button>
+<button data-page="employees" onclick="show('employees',this)"><b>♙</b>Staff</button>
+<button data-page="accounts" onclick="show('accounts',this)"><b>⇄</b>Khata</button>
+<button data-page="cashbook" onclick="show('cashbook',this)"><b>▤</b>Daily</button>
+<button data-page="reports" onclick="show('reports',this)"><b>▥</b>Reports</button>
+</nav>
+<script>
+const KEY='ace_business_manager_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"employees":[],"people":[],"transactions":[]}');
+const money=n=>'Rs. '+Number(n||0).toLocaleString('en-PK');
+const today=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function show(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));(btn||document.querySelector(`[data-page="${id}"]`))?.classList.add('active');render()}
+function toggleForm(id){document.getElementById(id).classList.toggle('hidden')}
+function addEmployee(e){e.preventDefault();db.employees.push({id:Date.now(),name:empName.value,salary:+empSalary.value,phone:empPhone.value,paid:0,advances:[]});e.target.reset();toggleForm('empForm');save()}
+function addPerson(e){e.preventDefault();db.people.push({id:Date.now(),name:personName.value,phone:personPhone.value,entries:[]});e.target.reset();toggleForm('personForm');save()}
+function addTransaction(e){e.preventDefault();db.transactions.push({id:Date.now(),type:txType.value,amount:+txAmount.value,note:txNote.value,date:txDate.value});txAmount.value='';txNote.value='';txDate.value=today();save()}
+function paySalary(id){let x=db.employees.find(a=>a.id===id);let v=+prompt('Salary payment amount (Rs.)');if(v>0){x.paid+=v;db.transactions.push({id:Date.now(),type:'expense',amount:v,note:'Salary payment - '+x.name,date:today()});save()}}
+function advance(id){let x=db.employees.find(a=>a.id===id);let v=+prompt('Advance amount (Rs.)');if(v>0){x.advances.push({amount:v,date:today()});db.transactions.push({id:Date.now(),type:'expense',amount:v,note:'Employee advance - '+x.name,date:today()});save()}}
+function personEntry(id){let x=db.people.find(a=>a.id===id);let kind=prompt('Type "get" if this person owes you, or "pay" if you owe them:');if(!['get','pay'].includes((kind||'').toLowerCase()))return;let v=+prompt('Amount (Rs.)');let note=prompt('Description (optional)')||'';if(v>0){x.entries.push({kind:kind.toLowerCase(),amount:v,note,date:today()});save()}}
+function del(type,id){if(confirm('Delete this record?')){db[type]=db[type].filter(x=>x.id!==id);save()}}
+function render(){
+let t=today();todayEl.textContent=t;txDate.value ||= t;
+let inc=db.transactions.filter(x=>x.type==='income'&&x.date===t).reduce((s,x)=>s+x.amount,0);
+let exp=db.transactions.filter(x=>x.type==='expense'&&x.date===t).reduce((s,x)=>s+x.amount,0);
+let totalIn=db.transactions.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0),totalOut=db.transactions.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+cash.textContent=money(totalIn-totalOut);income.textContent=money(inc);expense.textContent=money(exp);empCount.textContent=db.employees.length;
+employeeList.innerHTML=db.employees.map(x=>`<div class="panel"><div class="row"><b>${esc(x.name)}</b><span class="pill">${money(x.salary)}/month</span></div><p class="muted">${esc(x.phone||'No phone')} · Salary paid: ${money(x.paid)} · Advances: ${money(x.advances.reduce((s,a)=>s+a.amount,0))}</p><div class="actions"><button onclick="paySalary(${x.id})">Pay salary</button><button class="secondary" onclick="advance(${x.id})">Give advance</button><button class="danger" onclick="del('employees',${x.id})">Delete</button></div></div>`).join('')||'<div class="empty">No employees added yet.</div>';
+peopleList.innerHTML=db.people.map(x=>{let get=x.entries.filter(a=>a.kind==='get').reduce((s,a)=>s+a.amount,0),pay=x.entries.filter(a=>a.kind==='pay').reduce((s,a)=>s+a.amount,0);return `<div class="panel"><div class="row"><b>${esc(x.name)}</b><span class="pill">${get>=pay?'You will receive':'You will pay'}</span></div><p class="muted">${esc(x.phone||'')} · Receivable ${money(get)} · Payable ${money(pay)}</p><div class="actions"><button onclick="personEntry(${x.id})">Add transaction</button><button class="danger" onclick="del('people',${x.id})">Delete</button></div></div>`}).join('')||'<div class="empty">No people accounts added yet.</div>';
+let tx=[...db.transactions].sort((a,b)=>(b.date+b.id)-(a.date+a.id));
+txList.innerHTML=tx.map(x=>`<div class="panel item"><div class="row"><b>${esc(x.note)}</b><span class="amt ${x.type==='income'?'green':'red'}">${x.type==='income'?'+':'−'} ${money(x.amount)}</span></div><div class="muted">${x.date} · ${x.type==='income'?'Income':'Expense'}</div></div>`).join('')||'<div class="empty">No daily entries yet.</div>';
+recent.innerHTML=tx.slice(0,5).map(x=>`<div class="item row"><span>${esc(x.note)}<small class="muted"> · ${x.date}</small></span><b class="${x.type==='income'?'green':'red'}">${x.type==='income'?'+':'−'}${money(x.amount)}</b></div>`).join('')||'<div class="empty">No transactions yet.</div>';
+reportTotals.innerHTML=`Total income: <b class="green">${money(totalIn)}</b><br>Total expenses: <b class="red">${money(totalOut)}</b><br>Net cash movement: <b>${money(totalIn-totalOut)}</b><br>Employees: ${db.employees.length}<br>People accounts: ${db.people.length}`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='ace-business-backup.json';a.click();URL.revokeObjectURL(u)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.employees||!d.people||!d.transactions)throw 0;db=d;save();alert('Backup restored')}catch{alert('Invalid backup file')}};r.readAsText(f)}
+function clearData(){if(confirm('Permanently delete all ACE Business Manager data from this device?')){db={employees:[],people:[],transactions:[]};save()}}
+document.getElementById('txDate').value=today();render();
+</script></body></html>
